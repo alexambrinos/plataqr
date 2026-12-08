@@ -27,12 +27,15 @@ Baza de date SQLite (`server/data.db`) și cheile VAPID (`server/vapid-keys.json
 ## Cum faci demo live cu sala la Pitch Day
 
 1. Pornește aplicația cu `npm run dev`.
-2. Opțional, ca să poată scana colegii de pe telefoanele lor de oriunde din sală (fără același Wi-Fi și cu HTTPS activ), rulează într-un alt terminal:
+2. Ca să poată scana colegii de pe telefoanele lor (fără același Wi-Fi și cu HTTPS), pornește un tunel Cloudflare într-un alt terminal. Nu ai nevoie de cont:
    ```bash
    npx cloudflared tunnel --url http://localhost:5173
    ```
-   Deschide URL-ul `https://...trycloudflare.com` în browser — codurile QR generate vor folosi automat acel URL public!
-3. Intră pe `/pitch` pentru slide-uri, apoi apasă **Pornește Demo Live**.
+   Deschide pe laptop URL-ul `https://...trycloudflare.com` afișat în terminal și creează cererile de acolo: codurile QR vor folosi automat acel URL.
+   - URL-ul se schimbă la fiecare pornire. Pornește tunelul cu câteva minute înainte (unele rețele recunosc adresa nouă abia după 1–2 minute).
+   - Tunelul fără cont nu transmite actualizările live (SSE). Aplicația detectează asta și reîncarcă automat pagina cererii la 3 secunde („Actualizare la 3 s” în colț).
+   - Notificările trebuie activate din nou pentru fiecare URL nou.
+3. Intră pe `/pitch` pentru slide-uri, apoi apasă **Deschide aplicația**.
 4. Creează o cerere cu **Împarte nota** (ex. `120 RON`, `4 persoane`, motiv `Pizza Pitch Day`) și apasă **Mod Proiector** pentru ecranul fullscreen live!
 
 ## Versiunea online

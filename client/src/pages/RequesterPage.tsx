@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearch } from '@tanstack/react-router';
 import {
   formatDate,
@@ -55,6 +55,35 @@ export function RequesterPage() {
 
     return unsubscribe;
   }, [id, loadRequest]);
+
+  // Câte răspunsuri știm deja (pentru a arăta notificarea doar la unul nou)
+  const knownCountRef = useRef(-1);
+  useEffect(() => {
+    if (request) knownCountRef.current = request.responses.length;
+  }, [request]);
+
+  // Plan B: dacă actualizările live nu merg (ex. tunel Cloudflare fără cont), reîncărcăm la 3 secunde
+  useEffect(() => {
+    if (sseLive) return;
+    const timer = window.setInterval(async () => {
+      try {
+        const fresh = await getPaymentRequest(id);
+        const newest = fresh.responses[0];
+        if (newest && knownCountRef.current >= 0 && fresh.responses.length > knownCountRef.current) {
+          setLiveToast({
+            requestee: newest.requestee,
+            status: newest.status,
+            note: newest.note,
+            respondedAt: newest.respondedAt,
+          });
+        }
+        setRequest(fresh);
+      } catch {
+        // Încercăm din nou la următorul interval
+      }
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [id, sseLive]);
 
   useEffect(() => {
     if (!liveToast) return;
@@ -136,7 +165,7 @@ export function RequesterPage() {
           <div className="flex items-center gap-4 text-xs">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1.5 text-white/80">
               <span className={`h-2 w-2 rounded-full ${sseLive ? 'animate-pulse bg-emerald-400' : 'bg-amber-400'}`} />
-              {sseLive ? 'Live' : 'Reconectare...'}
+              {sseLive ? 'Live' : 'Actualizare la 3 s'}
             </span>
             <button
               type="button"
@@ -284,7 +313,7 @@ export function RequesterPage() {
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500">
             <span className={`h-2 w-2 rounded-full ${sseLive ? 'animate-pulse bg-emerald-500' : 'bg-stone-300'}`} />
-            {sseLive ? 'Live' : 'Offline'}
+            {sseLive ? 'Live' : 'Actualizare la 3 s'}
           </span>
           <button type="button" onClick={() => setProjectorMode(true)} className="btn btn-sm btn-primary">
             Mod Proiector
