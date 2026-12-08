@@ -1,0 +1,36 @@
+# PlatăQR — Aplicație de Cereri de Plată
+
+Proiect realizat de echipa **Pauza de Cafea** ☕: Ambrinos Ana-Maria (Team Lead · Backend), Andrei Crina Stefania (Frontend · UI/UX Design), Andrei Maria Lavinia (Produs · Pitch · QA).
+
+Aplicație web inspirată din Tikkie unde utilizatorii pot crea cereri de plată în **RON** (sumă fixă sau **Împarte nota**), pot genera un **cod QR**, pot urmări răspunsurile **în timp real (SSE + Mod Proiector)** și pot primi **notificări Web Push**.
+
+Include și prezentarea integrată pentru **Pitch Day 2026** la ruta `/pitch`.
+
+## Tehnologii
+
+- **Backend**: Node.js, TypeScript, Hono, Drizzle ORM, SQLite (`@libsql/client`), SSE (`hono/streaming`), `qrcode`, `web-push`
+- **Frontend**: React, TypeScript, TanStack Router, Tailwind CSS, Vite
+
+## Pornire rapidă
+
+```bash
+npm run install:all
+npm run dev
+```
+
+- Aplicația: `http://localhost:5173`
+- Prezentare Pitch: `http://localhost:5173/pitch`
+- API: `http://localhost:3000`
+
+Baza de date SQLite (`server/data.db`) și cheile VAPID (`server/vapid-keys.json`) se generează automat la prima pornire.
+
+## Cum faci demo live cu sala la Pitch Day
+
+1. Pornește aplicația cu `npm run dev`.
+2. Opțional, ca să poată scana colegii de pe telefoanele lor de oriunde din sală (fără același Wi-Fi și cu HTTPS activ), rulează într-un alt terminal:
+   ```bash
+   npx cloudflared tunnel --url http://localhost:5173
+   ```
+   Deschide URL-ul `https://...trycloudflare.com` în browser — codurile QR generate vor folosi automat acel URL public!
+3. Intră pe `/pitch` pentru slide-uri, apoi apasă **Pornește Demo Live**.
+4. Creează o cerere cu **Împarte nota** (ex. `120 RON`, `4 persoane`, motiv `Pizza Pitch Day`) și apasă **Mod Proiector** pentru ecranul fullscreen live!
