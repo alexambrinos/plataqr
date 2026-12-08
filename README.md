@@ -34,3 +34,12 @@ Baza de date SQLite (`server/data.db`) și cheile VAPID (`server/vapid-keys.json
    Deschide URL-ul `https://...trycloudflare.com` în browser — codurile QR generate vor folosi automat acel URL public!
 3. Intră pe `/pitch` pentru slide-uri, apoi apasă **Pornește Demo Live**.
 4. Creează o cerere cu **Împarte nota** (ex. `120 RON`, `4 persoane`, motiv `Pizza Pitch Day`) și apasă **Mod Proiector** pentru ecranul fullscreen live!
+
+## Versiunea online
+
+Aplicația rulează la **https://plataqr.lostpixels.com** (Coolify, proiectul „Internal tools”).
+
+- Imaginea se construiește din `Dockerfile`: frontend-ul (Vite) și serverul (TypeScript compilat în JavaScript) într-un singur container, care rulează `node dist/index.js` pe portul `3000`.
+- Baza de date SQLite și cheile pentru notificări stau în volumul persistent montat la `/data` (variabila `DATA_DIR`), deci nu se pierd la un nou deploy.
+- `APP_URL` setează adresa folosită în codurile QR.
+
