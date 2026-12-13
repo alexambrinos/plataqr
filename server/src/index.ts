@@ -18,6 +18,13 @@ import {
   type PaymentResponseRow,
 } from './db/schema.js';
 import { getPublicVapidKey, sendPushToUser } from './push.js';
+import { isReceiptScanEnabled, MAX_RECEIPT_BYTES, scanReceipt } from './receipt.js';
+
+// În dezvoltare citim variabilele din server/.env (în producție vin din Coolify)
+const envFile = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../.env');
+if (fs.existsSync(envFile)) {
+  process.loadEnvFile(envFile);
+}
 
 const app = new Hono();
 
@@ -128,6 +135,57 @@ async function formatRequest(
 }
 
 app.get('/api/health', (c) => c.json({ ok: true }));
+
+// Ce funcții opționale sunt active pe server (ex. scanarea bonurilor cu AI)
+app.get('/api/config', (c) => c.json({ receiptScan: isReceiptScanEnabled() }));
+
+// Scanează poza unui bon / unei note / facturi și extrage totalul + o descriere
+app.post('/api/receipts/scan', async (c) => {
+  const username = getUsername(c);
+  if (!username) {
+    return c.json({ error: 'Te rugăm să te autentifici cu un nume de utilizator.' }, 401);
+  }
+  if (!isReceiptScanEnabled()) {
+    return c.json({ error: 'Scanarea bonurilor nu este configurată pe server.' }, 503);
+  }
+
+  const body = await c.req.parseBody().catch(() => null);
+  const file = body?.image;
+  if (!(file instanceof File)) {
+    return c.json({ error: 'Alege o poză cu bonul sau factura.' }, 400);
+  }
+  if (!file.type.startsWith('image/')) {
+    return c.json({ error: 'Fișierul trebuie să fie o imagine.' }, 400);
+  }
+  if (file.size > MAX_RECEIPT_BYTES) {
+    return c.json({ error: 'Poza este prea mare (maxim 8 MB).' }, 413);
+  }
+
+  try {
+    const base64 = Buffer.from(await file.arrayBuffer()).toString('base64');
+    const scan = await scanReceipt({ base64, mimeType: file.type });
+
+    if (!scan.isReceipt || scan.total == null) {
+      return c.json(
+        { error: 'Nu am găsit un total pe poză. Încearcă o poză mai clară sau completează manual.' },
+        422,
+      );
+    }
+    return c.json(scan);
+  } catch (err) {
+    console.error('Scanarea bonului a eșuat:', err);
+    const message = err instanceof Error ? err.message : '';
+    const rateLimited = /429|quota|rate/i.test(message);
+    return c.json(
+      {
+        error: rateLimited
+          ? 'Limita gratuită de scanări a fost atinsă. Încearcă din nou peste un minut.'
+          : 'Nu am putut citi bonul. Încearcă din nou sau completează manual.',
+      },
+      rateLimited ? 429 : 502,
+    );
+  }
+});
 
 // Creează o cerere nouă de plată (normală sau „Împarte nota”) și generează codul QR
 app.post('/api/requests', async (c) => {

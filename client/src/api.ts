@@ -85,7 +85,7 @@ async function apiFetch<T>(
   headers.set('X-App-Origin', window.location.origin);
   headers.set('X-Client-Id', getClientId());
 
-  if (options.body && !headers.has('Content-Type')) {
+  if (options.body && !(options.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
   if (username) {
@@ -100,6 +100,27 @@ async function apiFetch<T>(
   }
 
   return data as T;
+}
+
+export interface ReceiptScanResult {
+  isReceipt: boolean;
+  total: number;
+  currency: string;
+  description: string;
+}
+
+export function getServerConfig(): Promise<{ receiptScan: boolean }> {
+  return apiFetch<{ receiptScan: boolean }>('/api/config');
+}
+
+export function scanReceipt(username: string, image: Blob): Promise<ReceiptScanResult> {
+  const form = new FormData();
+  form.append('image', image, 'receipt.jpg');
+  return apiFetch<ReceiptScanResult>(
+    '/api/receipts/scan',
+    { method: 'POST', body: form },
+    username,
+  );
 }
 
 export function createPaymentRequest(

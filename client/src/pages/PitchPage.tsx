@@ -170,7 +170,7 @@ const slides: { dark?: boolean; content: ReactNode }[] = [
           <SlideTitle eyebrow="Soluția" title="De la notă la confirmare în câteva secunde." />
           <ol className="space-y-4">
             {[
-              ['Creezi cererea', 'Scrii suma și motivul sau împarți nota la numărul de persoane. Primești un cod QR.'],
+              ['Creezi cererea', 'Scrii suma și motivul sau fotografiezi nota și le completăm noi. O poți împărți la numărul de persoane și primești un cod QR.'],
               ['Prietenii scanează codul', 'Pagina de plată se deschide în browser. Nu e nevoie de cont sau de aplicație, doar de nume.'],
               ['Vezi imediat cine a plătit', 'Lista de răspunsuri și totalul se actualizează pe loc, iar tu primești o notificare pe telefon.'],
             ].map(([title, text], i) => (
@@ -191,33 +191,7 @@ const slides: { dark?: boolean; content: ReactNode }[] = [
     ),
   },
 
-  // 3 · Demo live
-  {
-    dark: true,
-    content: (
-      <div className="w-full space-y-10 text-center">
-        <SlideTitle eyebrow="Demonstrație" title="Scoateți telefoanele, încercăm acum." light />
-        <div className="mx-auto grid max-w-3xl gap-4 text-left sm:grid-cols-3">
-          {[
-            ['1', 'Creăm o cerere', 'Împărțim nota și deschidem Modul Proiector.'],
-            ['2', 'Voi scanați codul', 'Scrieți-vă numele și apăsați Acceptă sau Refuză.'],
-            ['3', 'Urmărim rezultatul', 'Răspunsurile și totalul apar pe ecran pe loc.'],
-          ].map(([n, title, text]) => (
-            <div key={n} className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
-              <p className="font-display text-3xl font-bold text-caramel">{n}</p>
-              <h3 className="mt-2 font-bold text-white">{title}</h3>
-              <p className="mt-1 text-sm text-white/60">{text}</p>
-            </div>
-          ))}
-        </div>
-        <Link to="/" className="btn btn-accent px-8 py-4 text-base">
-          Deschide aplicația
-        </Link>
-      </div>
-    ),
-  },
-
-  // 4 · Cum e construit
+  // 3 · Cum e construit
   {
     content: (
       <div className="w-full space-y-10">
@@ -245,6 +219,7 @@ const slides: { dark?: boolean; content: ReactNode }[] = [
             'Cod QR generat în API (qrcode)',
             'Actualizări în timp real (Server-Sent Events)',
             'Notificări Web Push (web-push)',
+            'Citirea bonurilor cu AI (TanStack AI + Gemini)',
             'Autentificare doar cu numele',
             'Un singur răspuns de pe fiecare telefon',
           ].map((chip) => (
@@ -257,7 +232,7 @@ const slides: { dark?: boolean; content: ReactNode }[] = [
     ),
   },
 
-  // 5 · De ce noi
+  // 4 · De ce noi
   {
     content: (
       <div className="w-full space-y-10">
@@ -287,7 +262,7 @@ const slides: { dark?: boolean; content: ReactNode }[] = [
     ),
   },
 
-  // 6 · Monetizare
+  // 5 · Monetizare
   {
     content: (
       <div className="w-full space-y-10">
@@ -315,7 +290,7 @@ const slides: { dark?: boolean; content: ReactNode }[] = [
     ),
   },
 
-  // 7 · Roadmap
+  // 6 · Roadmap
   {
     content: (
       <div className="w-full space-y-12">
@@ -324,7 +299,7 @@ const slides: { dark?: boolean; content: ReactNode }[] = [
           <div className="absolute left-0 right-0 top-[7px] hidden h-0.5 bg-stone-200 sm:block" />
           {[
             ['Q1', 'Plata direct din bancă', 'Transfer instant prin Open Banking, din aplicația băncii.'],
-            ['Q2', 'Fotografiezi bonul', 'Aplicația citește bonul, iar fiecare își alege ce a comandat.'],
+            ['Q2', 'Împărțire pe produse', 'Pornind de la bonul fotografiat, fiecare își bifează ce a comandat.'],
             ['Q3', 'Grupuri', 'Pentru vacanțe, chirie și ieșiri, cu soldul calculat automat.'],
             ['Q4', 'Mementouri', 'Un mesaj discret pentru cine nu a răspuns încă.'],
           ].map(([q, title, text], i) => (
@@ -342,7 +317,7 @@ const slides: { dark?: boolean; content: ReactNode }[] = [
     ),
   },
 
-  // 8 · Echipa
+  // 7 · Echipa
   {
     content: (
       <div className="w-full space-y-10">
@@ -368,7 +343,7 @@ const slides: { dark?: boolean; content: ReactNode }[] = [
     ),
   },
 
-  // 9 · Final
+  // 8 · Final
   {
     dark: true,
     content: (
@@ -379,10 +354,35 @@ const slides: { dark?: boolean; content: ReactNode }[] = [
         <p className="mx-auto mt-5 max-w-xl text-xl text-white/70">
           Data viitoare când ieșiți la pizza, nu mai alergați după bani. Trimiteți un cod PlatăQR.
         </p>
-        <p className="mt-10 text-lg font-medium text-caramel">Întrebări?</p>
-        <p className="mt-2 text-sm text-white/50">
+        <p className="mt-10 text-sm text-white/50">
           Echipa {TEAM_NAME} · {TEAM_MEMBERS.map((m) => m.name).join(' · ')}
         </p>
+      </div>
+    ),
+  },
+
+  // 9 · Demo live
+  {
+    dark: true,
+    content: (
+      <div className="w-full space-y-10 text-center">
+        <SlideTitle eyebrow="Demonstrație" title="Scoateți telefoanele, încercăm acum." light />
+        <div className="mx-auto grid max-w-3xl gap-4 text-left sm:grid-cols-3">
+          {[
+            ['1', 'Creăm o cerere', 'Împărțim nota și deschidem Modul Proiector.'],
+            ['2', 'Voi scanați codul', 'Scrieți-vă numele și apăsați Acceptă sau Refuză.'],
+            ['3', 'Urmărim rezultatul', 'Răspunsurile și totalul apar pe ecran pe loc.'],
+          ].map(([n, title, text]) => (
+            <div key={n} className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
+              <p className="font-display text-3xl font-bold text-caramel">{n}</p>
+              <h3 className="mt-2 font-bold text-white">{title}</h3>
+              <p className="mt-1 text-sm text-white/60">{text}</p>
+            </div>
+          ))}
+        </div>
+        <Link to="/" className="btn btn-accent px-8 py-4 text-base">
+          Deschide aplicația
+        </Link>
       </div>
     ),
   },

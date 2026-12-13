@@ -8,7 +8,7 @@ Include și prezentarea integrată pentru **Pitch Day 2026** la ruta `/pitch`.
 
 ## Tehnologii
 
-- **Backend**: Node.js, TypeScript, Hono, Drizzle ORM, SQLite (`@libsql/client`), SSE (`hono/streaming`), `qrcode`, `web-push`
+- **Backend**: Node.js, TypeScript, Hono, Drizzle ORM, SQLite (`@libsql/client`), SSE (`hono/streaming`), `qrcode`, `web-push`, TanStack AI + Gemini
 - **Frontend**: React, TypeScript, TanStack Router, Tailwind CSS, Vite
 
 ## Pornire rapidă
@@ -23,6 +23,16 @@ npm run dev
 - API: `http://localhost:3000`
 
 Baza de date SQLite (`server/data.db`) și cheile VAPID (`server/vapid-keys.json`) se generează automat la prima pornire.
+
+### Scanarea bonurilor cu AI (opțional)
+
+La „Cerere nouă” poți încărca poza unei note de restaurant, a unui bon sau a unei facturi: serverul o trimite la Gemini prin **TanStack AI** (`@tanstack/ai` + `@tanstack/ai-gemini`) și completează automat suma și motivul.
+
+1. Ia o cheie gratuită de la https://aistudio.google.com/apikey.
+2. Copiază `server/.env.example` în `server/.env` și pune cheia la `GEMINI_API_KEY=`.
+3. Repornește `npm run dev`. Fără cheie, butonul de scanare nu apare.
+
+În producție, setează `GEMINI_API_KEY` ca variabilă de mediu în Coolify.
 
 ## Cum faci demo live cu sala la Pitch Day
 

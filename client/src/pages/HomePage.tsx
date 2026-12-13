@@ -4,10 +4,12 @@ import {
   createPaymentRequest,
   formatDate,
   formatRon,
+  getServerConfig,
   listMyPaymentRequests,
   type PaymentRequestItem,
 } from '../api';
 import { LoginCard, useAuth } from '../auth';
+import { ReceiptScanner } from '../components/ReceiptScanner';
 import { ProgressBar } from '../components/ui';
 
 type CreateMode = 'single' | 'split';
@@ -15,8 +17,8 @@ type CreateMode = 'single' | 'split';
 export function HomePage() {
   const { username } = useAuth();
   const [mode, setMode] = useState<CreateMode>('single');
+  // Aceeași valoare e „Sumă” la Sumă fixă și „Total notă” la Împarte nota, ca să nu se piardă la schimbarea modului
   const [amount, setAmount] = useState('');
-  const [billTotal, setBillTotal] = useState('');
   const [peopleCount, setPeopleCount] = useState('4');
   const [reason, setReason] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -26,6 +28,13 @@ export function HomePage() {
 
   const [myRequests, setMyRequests] = useState<PaymentRequestItem[]>([]);
   const [loadingList, setLoadingList] = useState(false);
+  const [receiptScanEnabled, setReceiptScanEnabled] = useState(false);
+
+  useEffect(() => {
+    getServerConfig()
+      .then((config) => setReceiptScanEnabled(config.receiptScan))
+      .catch(() => setReceiptScanEnabled(false));
+  }, []);
 
   useEffect(() => {
     if (!username) {
@@ -45,7 +54,7 @@ export function HomePage() {
     return <LoginCard />;
   }
 
-  const parsedBillTotal = Number(billTotal.replace(',', '.'));
+  const parsedBillTotal = Number(amount.replace(',', '.'));
   const parsedPeople = Number(peopleCount);
   const splitPerPerson =
     mode === 'split' &&
@@ -98,7 +107,6 @@ export function HomePage() {
       setCreated(req);
       setMyRequests((prev) => [req, ...prev]);
       setAmount('');
-      setBillTotal('');
       setReason('');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Nu s-a putut crea cererea.');
@@ -184,6 +192,18 @@ export function HomePage() {
         </div>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          {receiptScanEnabled && (
+            <ReceiptScanner
+              username={username}
+              onScanned={(scan) => {
+                const value = scan.total.toFixed(2);
+                setAmount(value);
+                setReason(scan.description);
+                setError(null);
+              }}
+            />
+          )}
+
           <div className="grid gap-4 sm:grid-cols-2">
             {mode === 'single' ? (
               <div>
@@ -213,8 +233,8 @@ export function HomePage() {
                     type="number"
                     step="0.01"
                     min="0.01"
-                    value={billTotal}
-                    onChange={(e) => setBillTotal(e.target.value)}
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
                     placeholder="120"
                     required
                     className="input text-lg font-semibold tabular-nums"

@@ -5,3 +5,6 @@ server/data.db-shm
 server/data.db-wal
 server/vapid-keys.json
 .DS_Store
+.env
+.env.*
+!.env.example
