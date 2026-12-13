@@ -10,7 +10,7 @@ import {
 import { useAuth } from '../auth';
 import { Avatar } from '../components/ui';
 
-const QUICK_NOTES = ['Am plătit', 'Trimit acum', 'Îți dau la bursă', 'Mersi!'];
+const QUICK_NOTES = ['Am plătit', 'Trimit acum', 'Mersi!'];
 
 export function RequesteePage() {
   const { id } = useParams({ from: '/pay/$id' });
